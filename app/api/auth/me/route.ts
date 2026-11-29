@@ -20,6 +20,12 @@ export async function GET() {
         id: current.account._id.toString(),
         name: current.account.name,
         email: current.account.email,
+        ...(current.accountType === "admin"
+          ? {
+              role: current.account.role,
+              permissions: current.account.permissions ?? [],
+            }
+          : {}),
       },
     });
   } catch (error) {
