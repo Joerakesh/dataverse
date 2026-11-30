@@ -469,10 +469,6 @@ export default function RegistrationChatbot() {
       setError("Enter a name, valid register number, valid mobile number and valid email address for every team member.");
       return;
     }
-    if (new Set(cleaned.map((member) => member.mobile)).size !== cleaned.length) {
-      setError("Each team member must have a different mobile number.");
-      return;
-    }
     if (new Set(cleaned.map((member) => member.email)).size !== cleaned.length) {
       setError("Each team member must have a different email address.");
       return;
