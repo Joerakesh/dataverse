@@ -21,5 +21,4 @@ const EventRegistrationSchema = new Schema({
   teamSize: { type: Number, required: true, min: 1, max: 3 },
   status: { type: String, enum: ["confirmed", "cancelled"], default: "confirmed", index: true },
 }, { timestamps: true });
-EventRegistrationSchema.index({ eventSlug: 1, "members.participantId": 1 }, { unique: true, partialFilterExpression: { status: "confirmed" } });
 export default models.EventRegistration || model("EventRegistration", EventRegistrationSchema);
