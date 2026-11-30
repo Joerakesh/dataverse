@@ -22,19 +22,21 @@ export default function Home() {
   return (
     <>
       <FogCanvas />
-      {!loadingComplete && <DoomsdayPreloader onComplete={completeLoading}/>}
+      {/* {!loadingComplete && <DoomsdayPreloader onComplete={completeLoading}/>} */}
       <main className="relative z-10 min-h-screen bg-[#04070a] text-slate-100 flex flex-col selection:bg-emerald-500 selection:text-black">
-        <Navbar/>
-        <Hero/>
-        <StatsBar/>
-        <div id="tesseract"><CosmicTesseract/></div>
-        <LoreSection/>
-        <EventsGrid/>
-        <Timeline/>
-        <CampusMap/>
-        <ClassifiedTerminal/>
-        <GeneralRules/>
-        <Footer/>
+        <Navbar />
+        <Hero />
+        <StatsBar />
+        {/* <div id="tesseract">
+          <CosmicTesseract />
+        </div> */}
+        {/* <LoreSection /> */}
+        <EventsGrid />
+        {/* <Timeline /> */}
+        {/* <CampusMap /> */}
+        <ClassifiedTerminal />
+        <GeneralRules />
+        <Footer />
       </main>
     </>
   );
