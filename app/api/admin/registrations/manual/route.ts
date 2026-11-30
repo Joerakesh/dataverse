@@ -3,6 +3,7 @@ import { z } from "zod";
 import EventRegistration from "@/models/EventRegistration";
 import Event from "@/models/Event";
 import Participant from "@/models/Participant";
+import EventCollegeQuota from "@/models/EventCollegeQuota";
 import { requirePermission } from "@/src/lib/authorization";
 import { SYMPOSIUM_EVENTS } from "@/src/data/events";
 import {
@@ -66,6 +67,8 @@ export async function POST(request: Request) {
   await connection();
   let claimedParticipantIds: string[] = [];
   let claimedEventSlug = "";
+  let darkQuestQuotaReserved = false;
+  let reservedCollegeKey = "";
 
   try {
     const admin = await requirePermission("registrations:manage");
@@ -173,7 +176,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const reservations = await Promise.all(participants.map(async (participant) => {
+    for (const participant of participants) {
       const updated = await Participant.findOneAndUpdate(
         {
           _id: participant._id,
@@ -183,16 +186,49 @@ export async function POST(request: Request) {
         { $addToSet: { eventSlugs: event.slug } },
         { returnDocument: "after" },
       );
-      return { participant, updated: Boolean(updated) };
-    }));
-    claimedParticipantIds = reservations.filter((item) => item.updated).map((item) => item.participant._id.toString());
-    const failedReservation = reservations.find((item) => !item.updated);
-    if (failedReservation) {
-      const current = await Participant.findById(failedReservation.participant._id).select("eventSlugs").lean();
-      const reason = current?.eventSlugs?.includes(event.slug)
-        ? " is already registered for " + event.name + "."
-        : " has already reached the two-event participation limit.";
-      throw new Error(failedReservation.participant.name + reason);
+      if (!updated) {
+        const current = await Participant.findById(participant._id).select("eventSlugs").lean();
+        const reason = current?.eventSlugs?.includes(event.slug)
+          ? " is already registered for " + event.name + "."
+          : " has already reached the two-event participation limit.";
+        throw new Error(participant.name + reason);
+      }
+      claimedParticipantIds.push(participant._id.toString());
+    }
+
+    if (event.slug === "dark-quest-blindfold-clues") {
+      reservedCollegeKey = collegeKey;
+      const existing = await EventCollegeQuota.findOneAndUpdate(
+        { eventSlug: event.slug, collegeKey, teamCount: { $lt: 2 } },
+        { $inc: { teamCount: 1 } },
+        { returnDocument: "after" },
+      );
+      if (existing) {
+        darkQuestQuotaReserved = true;
+      } else {
+        try {
+          await EventCollegeQuota.create({ eventSlug: event.slug, collegeKey, teamCount: 1 });
+          darkQuestQuotaReserved = true;
+        } catch (error) {
+          if (!(error && typeof error === "object" && "code" in error && error.code === 11000)) throw error;
+          const retry = await EventCollegeQuota.findOneAndUpdate(
+            { eventSlug: event.slug, collegeKey, teamCount: { $lt: 2 } },
+            { $inc: { teamCount: 1 } },
+            { returnDocument: "after" },
+          );
+          if (!retry) throw new Error("Your college already has the maximum of two Dark Quest teams.");
+          darkQuestQuotaReserved = true;
+        }
+      }
+    } else {
+      const departmentQuotaKey = event.slug + "|" + collegeKey + "|" + departmentKey;
+      const existingTeam = await EventRegistration.findOne({
+        departmentQuotaKey,
+        status: "confirmed",
+      }).select("_id").lean();
+      if (existingTeam) {
+        throw new Error("Your college and department already have a team registered for " + event.name + ".");
+      }
     }
 
     const registration = await EventRegistration.create({
@@ -205,6 +241,9 @@ export async function POST(request: Request) {
       city: parsed.data.city.trim(),
       department: parsed.data.department.trim(),
       departmentKey,
+      ...(event.slug === "dark-quest-blindfold-clues"
+        ? {}
+        : { departmentQuotaKey: event.slug + "|" + collegeKey + "|" + departmentKey }),
       members: participants.map((participant) => ({
         participantId: participant._id,
         name: participant.name,
@@ -220,6 +259,7 @@ export async function POST(request: Request) {
     });
 
     claimedParticipantIds = [];
+    darkQuestQuotaReserved = false;
     return NextResponse.json({
       success: true,
       message: parsed.data.source === "onsite" ? "On-spot registration completed." : "Manual registration completed.",
@@ -237,6 +277,12 @@ export async function POST(request: Request) {
       await Participant.updateMany(
         { _id: { $in: claimedParticipantIds } },
         { $pull: { eventSlugs: claimedEventSlug } },
+      ).catch(() => undefined);
+    }
+    if (darkQuestQuotaReserved && reservedCollegeKey) {
+      await EventCollegeQuota.updateOne(
+        { eventSlug: "dark-quest-blindfold-clues", collegeKey: reservedCollegeKey, teamCount: { $gt: 0 } },
+        { $inc: { teamCount: -1 } },
       ).catch(() => undefined);
     }
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
