@@ -112,6 +112,7 @@ export async function GET(request: Request) {
         createdAt: item.createdAt,
         contact: item.contactParticipantId && typeof item.contactParticipantId === "object"
           ? {
+              id: "_id" in item.contactParticipantId ? item.contactParticipantId._id.toString() : "",
               name: "name" in item.contactParticipantId ? item.contactParticipantId.name : "",
               mobile: "mobile" in item.contactParticipantId ? item.contactParticipantId.mobile : "",
               email: "email" in item.contactParticipantId ? item.contactParticipantId.email : "",
