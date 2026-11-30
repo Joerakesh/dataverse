@@ -96,8 +96,8 @@ export async function POST(request: Request) {
       registerNumber,
       mobile,
       email,
-      // Keep the participant's already-verified institution details when their
-      // mobile, name, email and register number identify the same profile.
+      // Preserve the existing participant's institution details when their
+      // unique email and college register number identify the same profile.
       allowInstitutionMismatch: true,
     });
     if ("error" in result) {
