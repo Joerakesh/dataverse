@@ -36,5 +36,29 @@ export async function connectDB() {
   }
 
   cached.conn = await cached.promise;
+
+  // Migrate legacy uniqueness rules: phone numbers are contact details and
+  // can be shared; event participation limits belong to participant IDs.
+  const db = cached.conn.connection.db;
+  if (db) {
+    const participants = db.collection("participants");
+    const registrations = db.collection("eventregistrations");
+    await participants.dropIndex("mobile_1").catch((error: { code?: number }) => {
+      if (error.code !== 27 && error.code !== 26) throw error;
+    });
+    await participants.createIndex({ mobile: 1 }, { name: "mobile_1" });
+    await registrations.dropIndex("eventSlug_1_members.mobile_1").catch((error: { code?: number }) => {
+      if (error.code !== 27 && error.code !== 26) throw error;
+    });
+    await registrations.createIndex(
+      { eventSlug: 1, "members.participantId": 1 },
+      {
+        name: "eventSlug_1_members.participantId_1",
+        unique: true,
+        partialFilterExpression: { status: "confirmed" },
+      },
+    );
+  }
+
   return cached.conn;
 }
