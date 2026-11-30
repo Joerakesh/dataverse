@@ -35,11 +35,11 @@ export async function connectDB() {
     });
   }
 
-  cached.conn = await cached.promise;
+  const conn = await cached.promise;
 
   // Migrate legacy uniqueness rules: phone numbers are contact details and
   // can be shared; event participation limits belong to participant IDs.
-  const db = cached.conn.connection.db;
+  const db = conn.connection.db;
   if (db) {
     const participants = db.collection("participants");
     const registrations = db.collection("eventregistrations");
@@ -52,5 +52,6 @@ export async function connectDB() {
     });
   }
 
-  return cached.conn;
+  cached.conn = conn;
+  return conn;
 }
