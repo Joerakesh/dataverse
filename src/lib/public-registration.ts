@@ -71,41 +71,37 @@ export async function createOrFindParticipant(input: {
   const collegeKey = normalizeKey(input.college);
   const departmentKey = normalizeKey(input.department);
   const registerNumber = normalizeRegisterNumber(input.registerNumber);
-  const existing = await Participant.findOne({ mobile });
-  // A participant's institution belongs to their own profile. A team leader's
-  // college must not overwrite or invalidate an existing member's institution.
-  const registerNumberCollegeKey = existing && input.allowInstitutionMismatch
-    ? existing.collegeKey
-    : collegeKey;
-  const rollNumberOwner = await Participant.findOne({
-    collegeKey: registerNumberCollegeKey,
-    registerNumber,
-  }).select("_id").lean();
-  if (rollNumberOwner && (!existing || rollNumberOwner._id.toString() !== existing._id.toString())) {
-    return { error: "This college register number is already linked to another participant." } as const;
+
+  // Email is the participant's unique login identity. Mobile numbers are
+  // contact details and may legitimately be shared by family/team members.
+  let existing = await Participant.findOne({ email });
+  if (!existing) {
+    existing = await Participant.findOne({ collegeKey, registerNumber });
+    if (existing && existing.email && existing.email !== email) {
+      return { error: "This college register number is already linked to another participant. Please contact the organisers if your email needs correction." } as const;
+    }
   }
 
   if (existing) {
-    if (normalizeKey(existing.name) !== normalizeKey(input.name)) {
-      return { error: "This mobile number is already linked to a participant with a different name. Please check the number or contact the organisers." } as const;
+    if (existing.registerNumber && existing.registerNumber !== registerNumber) {
+      return { error: "This email address is already linked to a different college register number. Please contact the organisers if it needs correction." } as const;
     }
     if (!input.allowInstitutionMismatch &&
         (existing.collegeKey !== collegeKey || existing.departmentKey !== departmentKey)) {
-      return { error: "This mobile number is already registered with a different college or department. Please contact the organisers if those details need correction." } as const;
+      return { error: "This email address is already registered with a different college or department. Please contact the organisers if those details need correction." } as const;
     }
-    if (existing.email && existing.email !== email) {
-      return { error: "This mobile number is already linked to a different email address. Please use the registered email or contact the organisers." } as const;
+
+    const registerNumberOwner = await Participant.findOne({
+      collegeKey: existing.collegeKey,
+      registerNumber,
+    }).select("_id").lean();
+    if (registerNumberOwner && registerNumberOwner._id.toString() !== existing._id.toString()) {
+      return { error: "This college register number is already linked to another participant." } as const;
     }
-    if (existing.registerNumber && existing.registerNumber !== registerNumber) {
-      return { error: "This mobile number is already linked to a different college register number. Please contact the organisers if it needs correction." } as const;
-    }
+
     let changed = false;
-    if (!existing.email) {
-      const emailOwner = await Participant.findOne({ email }).select("_id").lean();
-      if (emailOwner && emailOwner._id.toString() !== existing._id.toString()) {
-        return { error: "This email address is already linked to another participant. Please use your own email address." } as const;
-      }
-      existing.email = email;
+    if (existing.mobile !== mobile) {
+      existing.mobile = mobile;
       changed = true;
     }
     if (!existing.registerNumber) {
@@ -116,9 +112,9 @@ export async function createOrFindParticipant(input: {
     return { participant: existing } as const;
   }
 
-  const emailOwner = await Participant.findOne({ email }).select("_id").lean();
-  if (emailOwner) {
-    return { error: "This email address is already linked to another participant. Please use a different email address." } as const;
+  const rollNumberOwner = await Participant.findOne({ collegeKey, registerNumber }).select("_id").lean();
+  if (rollNumberOwner) {
+    return { error: "This college register number is already linked to another participant." } as const;
   }
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -139,38 +135,20 @@ export async function createOrFindParticipant(input: {
       return { participant } as const;
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === 11000) {
-        const duplicate = await Participant.findOne({ mobile });
-        if (duplicate) {
-          if (normalizeKey(duplicate.name) !== normalizeKey(input.name) ||
-              (!input.allowInstitutionMismatch &&
-                (duplicate.collegeKey !== collegeKey || duplicate.departmentKey !== departmentKey))) {
-            return { error: "This mobile number is already linked to another participant profile. Please check the details or contact the organisers." } as const;
-          }
-          if (duplicate.email && duplicate.email !== email) {
-            return { error: "This mobile number is already linked to a different email address. Please use the registered email or contact the organisers." } as const;
-          }
-          if (duplicate.registerNumber && duplicate.registerNumber !== registerNumber) {
-            return { error: "This mobile number is already linked to a different college register number." } as const;
-          }
-          let changed = false;
-          if (!duplicate.email) {
-            const emailOwner = await Participant.findOne({ email }).select("_id").lean();
-            if (emailOwner && emailOwner._id.toString() !== duplicate._id.toString()) {
-              return { error: "This email address is already linked to another participant. Please use your own email address." } as const;
-            }
-            duplicate.email = email;
-            changed = true;
-          }
-          if (!duplicate.registerNumber) {
-            duplicate.registerNumber = registerNumber;
-            changed = true;
-          }
-          if (changed) await duplicate.save();
-          return { participant: duplicate } as const;
-        }
-        const emailDuplicate = await Participant.findOne({ email }).select("_id").lean();
+        const emailDuplicate = await Participant.findOne({ email });
         if (emailDuplicate) {
-          return { error: "This email address is already linked to another participant. Please use a different email address." } as const;
+          if (emailDuplicate.registerNumber && emailDuplicate.registerNumber !== registerNumber) {
+            return { error: "This email address is already linked to a different college register number." } as const;
+          }
+          if (!emailDuplicate.registerNumber) {
+            emailDuplicate.registerNumber = registerNumber;
+            await emailDuplicate.save();
+          }
+          return { participant: emailDuplicate } as const;
+        }
+        const rollDuplicate = await Participant.findOne({ collegeKey, registerNumber }).select("_id").lean();
+        if (rollDuplicate) {
+          return { error: "This college register number is already linked to another participant." } as const;
         }
         continue;
       }
