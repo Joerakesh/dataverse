@@ -14,7 +14,7 @@ export async function GET() {
       status: "confirmed",
       $or: [
         { contactParticipantId: participant._id },
-        { "members.mobile": participant.mobile },
+        { "members.participantId": participant._id },
       ],
     }).select("eventSlug").lean();
 

@@ -106,11 +106,7 @@ export async function POST(request: Request) {
       email: normalizeRegistrationEmail(member.email),
       registerNumber: normalizeRegisterNumber(member.registerNumber),
     }));
-    const phoneNumbers = membersWithDetails.map((member) => member.mobile);
     const emailAddresses = membersWithDetails.map((member) => member.email);
-    if (new Set(phoneNumbers).size !== phoneNumbers.length) {
-      return NextResponse.json({ success: false, message: "Each team member must have a different mobile number." }, { status: 400 });
-    }
     if (new Set(emailAddresses).size !== emailAddresses.length) {
       return NextResponse.json({ success: false, message: "Each team member must have a different email address." }, { status: 400 });
     }
@@ -141,23 +137,31 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
-    // Resolve previous event history in one database query instead of one query per member.
+    const participantIds = participantResults.map((result) => {
+      if ("error" in result) throw new Error("Unable to resolve participant profile.");
+      return result.participant._id;
+    });
+
+    // Participation history is keyed by participant identity, never by a
+    // shared contact number.
     const previousRegistrations = await EventRegistration.find({
       status: "confirmed",
-      "members.mobile": { $in: phoneNumbers },
-    }).select("eventSlug members.mobile").lean();
-    const eventsByMobile = new Map<string, Set<string>>();
+      "members.participantId": { $in: participantIds },
+    }).select("eventSlug members.participantId").lean();
+    const eventsByParticipantId = new Map<string, Set<string>>();
     for (const registration of previousRegistrations) {
       for (const registeredMember of registration.members) {
-        if (!phoneNumbers.includes(registeredMember.mobile)) continue;
-        const history = eventsByMobile.get(registeredMember.mobile) ?? new Set<string>();
+        const participantId = registeredMember.participantId.toString();
+        if (!participantIds.some((id) => id.toString() === participantId)) continue;
+        const history = eventsByParticipantId.get(participantId) ?? new Set<string>();
         history.add(registration.eventSlug);
-        eventsByMobile.set(registeredMember.mobile, history);
+        eventsByParticipantId.set(participantId, history);
       }
     }
 
-    for (const member of membersWithDetails) {
-      const previousEvents = eventsByMobile.get(member.mobile) ?? new Set<string>();
+    for (let index = 0; index < membersWithDetails.length; index += 1) {
+      const member = membersWithDetails[index];
+      const previousEvents = eventsByParticipantId.get(participantIds[index].toString()) ?? new Set<string>();
       if (previousEvents.has(event.slug)) {
         return NextResponse.json({ success: false, message: member.name + " is already registered for this event." }, { status: 409 });
       }
