@@ -128,11 +128,17 @@ export async function POST(request: Request) {
         college: contact.college,
         city: contact.city,
         department: contact.department,
+        allowInstitutionMismatch: true,
       }),
     ));
-    const failedParticipant = participantResults.find((result) => "error" in result);
+    const failedParticipantIndex = participantResults.findIndex((result) => "error" in result);
+    const failedParticipant = failedParticipantIndex >= 0 ? participantResults[failedParticipantIndex] : null;
     if (failedParticipant && "error" in failedParticipant) {
-      return NextResponse.json({ success: false, message: failedParticipant.error }, { status: 409 });
+      const failedMember = membersWithDetails[failedParticipantIndex];
+      return NextResponse.json({
+        success: false,
+        message: "Student " + (failedParticipantIndex + 1) + " (" + failedMember.name + "): " + failedParticipant.error,
+      }, { status: 409 });
     }
 
     // Resolve previous event history in one database query instead of one query per member.

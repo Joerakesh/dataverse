@@ -63,6 +63,7 @@ export async function createOrFindParticipant(input: {
   city: string;
   department: string;
   registerNumber: string;
+  allowInstitutionMismatch?: boolean;
 }) {
   await connectDB();
   const mobile = normalizeIndianMobile(input.mobile);
@@ -70,10 +71,16 @@ export async function createOrFindParticipant(input: {
   const collegeKey = normalizeKey(input.college);
   const departmentKey = normalizeKey(input.department);
   const registerNumber = normalizeRegisterNumber(input.registerNumber);
-  const [existing, rollNumberOwner] = await Promise.all([
-    Participant.findOne({ mobile }),
-    Participant.findOne({ collegeKey, registerNumber }).select("_id").lean(),
-  ]);
+  const existing = await Participant.findOne({ mobile });
+  // A participant's institution belongs to their own profile. A team leader's
+  // college must not overwrite or invalidate an existing member's institution.
+  const registerNumberCollegeKey = existing && input.allowInstitutionMismatch
+    ? existing.collegeKey
+    : collegeKey;
+  const rollNumberOwner = await Participant.findOne({
+    collegeKey: registerNumberCollegeKey,
+    registerNumber,
+  }).select("_id").lean();
   if (rollNumberOwner && (!existing || rollNumberOwner._id.toString() !== existing._id.toString())) {
     return { error: "This college register number is already linked to another participant." } as const;
   }
@@ -82,7 +89,8 @@ export async function createOrFindParticipant(input: {
     if (normalizeKey(existing.name) !== normalizeKey(input.name)) {
       return { error: "This mobile number is already linked to a participant with a different name. Please check the number or contact the organisers." } as const;
     }
-    if (existing.collegeKey !== collegeKey || existing.departmentKey !== departmentKey) {
+    if (!input.allowInstitutionMismatch &&
+        (existing.collegeKey !== collegeKey || existing.departmentKey !== departmentKey)) {
       return { error: "This mobile number is already registered with a different college or department. Please contact the organisers if those details need correction." } as const;
     }
     if (existing.email && existing.email !== email) {
@@ -134,8 +142,8 @@ export async function createOrFindParticipant(input: {
         const duplicate = await Participant.findOne({ mobile });
         if (duplicate) {
           if (normalizeKey(duplicate.name) !== normalizeKey(input.name) ||
-              duplicate.collegeKey !== collegeKey ||
-              duplicate.departmentKey !== departmentKey) {
+              (!input.allowInstitutionMismatch &&
+                (duplicate.collegeKey !== collegeKey || duplicate.departmentKey !== departmentKey))) {
             return { error: "This mobile number is already linked to another participant profile. Please check the details or contact the organisers." } as const;
           }
           if (duplicate.email && duplicate.email !== email) {
