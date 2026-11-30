@@ -33,6 +33,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   await connection();
   let claimedParticipantIds: string[] = [];
+  let claimedEventSlug = "";
 
   try {
     const admin = await requirePermission("registrations:manage");
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
     if (!event) {
       return NextResponse.json({ success: false, message: "Event not found." }, { status: 404 });
     }
+    claimedEventSlug = event.slug;
     const eventRecord = await Event.findOne({ slug: event.slug }).select("status").lean();
     if (eventRecord?.status === "archived") {
       return NextResponse.json({ success: false, message: "This event is archived and cannot accept registrations." }, { status: 409 });
@@ -109,14 +111,14 @@ export async function POST(request: Request) {
       eventSlug: event.slug,
       status: "confirmed",
       "members.participantId": { $in: participantIds },
-    }).select("members.name").lean();
+    }).select("members.participantId members.name").lean();
     if (alreadyRegistered) {
-      const duplicate = alreadyRegistered.members.find((member: { participantId: { toString(): string } }) =>
+      const duplicate = alreadyRegistered.members.find((member: { participantId: { toString(): string }; name: string }) =>
         participantIds.some((id) => id.toString() === member.participantId.toString()),
       );
       return NextResponse.json({
         success: false,
-        message: (duplicate as { name?: string } | undefined)?.name + " is already registered for " + event.name + ".",
+        message: (duplicate?.name ?? "A participant") + " is already registered for " + event.name + ".",
       }, { status: 409 });
     }
 
@@ -202,7 +204,7 @@ export async function POST(request: Request) {
     if (claimedParticipantIds.length) {
       await Participant.updateMany(
         { _id: { $in: claimedParticipantIds } },
-        { $pull: { eventSlugs: { $in: [schema.safeParse({}).success ? "" : ""] } } },
+        { $pull: { eventSlugs: claimedEventSlug } },
       ).catch(() => undefined);
     }
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
