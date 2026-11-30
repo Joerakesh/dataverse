@@ -30,6 +30,38 @@ const schema = z.object({
   })).min(1).max(3),
 });
 
+export async function GET() {
+  await connection();
+  try {
+    await requirePermission("registrations:manage");
+    await ensureEventRegistrationSettings();
+    const records = await Event.find({ slug: { $in: SYMPOSIUM_EVENTS.map((item) => item.slug) } })
+      .select("slug status")
+      .lean();
+    const bySlug = new Map(records.map((record) => [record.slug, record.status]));
+    return NextResponse.json({
+      success: true,
+      events: SYMPOSIUM_EVENTS.filter((item) => bySlug.get(item.slug) !== "archived").map((item) => ({
+        slug: item.slug,
+        name: item.name,
+        category: item.category,
+        minTeam: item.minTeam,
+        maxTeam: item.maxTeam,
+        teamSize: item.teamSize,
+      })),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "UNAUTHORIZED") {
+      return NextResponse.json({ success: false, message: "Authentication required." }, { status: 401 });
+    }
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return NextResponse.json({ success: false, message: "You do not have permission to create registrations." }, { status: 403 });
+    }
+    console.error("Manual registration event list error:", error);
+    return NextResponse.json({ success: false, message: "Unable to load events." }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   await connection();
   let claimedParticipantIds: string[] = [];
