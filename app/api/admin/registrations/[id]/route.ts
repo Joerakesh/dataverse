@@ -84,14 +84,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: "Participant profile not found." }, { status: 404 });
     }
 
-    const [mobileOwner, emailOwner] = await Promise.all([
-      Participant.findOne({ mobile }).select("_id").lean(),
-      Participant.findOne({ email }).select("_id").lean(),
-    ]);
-
-    if (mobileOwner && mobileOwner._id.toString() !== participant._id.toString()) {
-      return NextResponse.json({ success: false, message: "That mobile number is already linked to another participant." }, { status: 409 });
-    }
+    const emailOwner = await Participant.findOne({ email }).select("_id").lean();
     if (emailOwner && emailOwner._id.toString() !== participant._id.toString()) {
       return NextResponse.json({ success: false, message: "That email address is already linked to another participant." }, { status: 409 });
     }
@@ -133,7 +126,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: "You do not have permission to manage participants." }, { status: 403 });
     }
     if (error && typeof error === "object" && "code" in error && error.code === 11000) {
-      return NextResponse.json({ success: false, message: "That mobile number or email address is already in use." }, { status: 409 });
+      return NextResponse.json({ success: false, message: "That email address is already in use." }, { status: 409 });
     }
     console.error("Admin participant update error:", error);
     return NextResponse.json({ success: false, message: "Unable to update participant details." }, { status: 500 });
