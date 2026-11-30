@@ -91,7 +91,15 @@ export async function POST(request: Request) {
     let registerNumber: string;
     try { registerNumber = normalizeRegisterNumber(parsed.data.registerNumber); }
     catch (error) { return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Enter a valid college register number." }, { status: 400 }); }
-    const result = await createOrFindParticipant({ ...parsed.data, registerNumber, mobile, email });
+    const result = await createOrFindParticipant({
+      ...parsed.data,
+      registerNumber,
+      mobile,
+      email,
+      // Keep the participant's already-verified institution details when their
+      // mobile, name, email and register number identify the same profile.
+      allowInstitutionMismatch: true,
+    });
     if ("error" in result) {
       return NextResponse.json({ success: false, message: result.error }, { status: 409 });
     }
