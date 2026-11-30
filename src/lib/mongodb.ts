@@ -50,14 +50,6 @@ export async function connectDB() {
     await registrations.dropIndex("eventSlug_1_members.mobile_1").catch((error: { code?: number }) => {
       if (error.code !== 27 && error.code !== 26) throw error;
     });
-    await registrations.createIndex(
-      { eventSlug: 1, "members.participantId": 1 },
-      {
-        name: "eventSlug_1_members.participantId_1",
-        unique: true,
-        partialFilterExpression: { status: "confirmed" },
-      },
-    );
   }
 
   return cached.conn;
