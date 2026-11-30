@@ -1,6 +1,6 @@
 # DATAVERSE participant registration chatbot
 
-The public participant experience is a guided, deterministic chatbot. It does not use an LLM. Each participant has one profile identified by a unique mobile number and a unique email address. Email is required for every participant because login and verification codes are delivered by email.
+The public participant experience is a guided, deterministic chatbot. It does not use an LLM. Each participant has one profile identified by a unique email address and college register number. Mobile numbers are contact details, not identity keys, and may be shared by family members or teammates. Email is required for every participant because login and verification codes are delivered by email.
 
 ## Participant login on another device
 
@@ -17,7 +17,7 @@ The browser chat transcript itself is not currently synchronised between devices
 1. Collect college, city, department, contact name, mobile number and email address.
 2. Store the contact as a participant and create a private 12-hour registration-flow cookie.
 3. Show the eight event cards and their rulebook team-size limits.
-4. Collect each team member's name, mobile number and email address.
+4. Collect each team member's name, mobile number, email address and college register number. Mobile numbers may be shared; email addresses and college register numbers identify participants.
 5. Validate team size, eligible department, two-events-per-person limit, and college/department team limits.
 6. Save each person with a stable person ID and save each event team with a separate internal registration reference. Neither identifier is returned during initial registration.
 
