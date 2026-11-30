@@ -58,7 +58,7 @@ export async function GET(request: Request) {
     // aggregation rather than materialising large distinct-value arrays.
     const [registrations, matchingTotal, statsResult] = await Promise.all([
       EventRegistration.find(filter)
-        .select("registrationReference eventSlug eventName college city department members teamSize status createdAt contactParticipantId")
+        .select("registrationReference eventSlug eventName college city department members teamSize status createdAt contactParticipantId registrationSource registrationNote")
         .populate("contactParticipantId", "name mobile email")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
@@ -107,9 +107,12 @@ export async function GET(request: Request) {
         department: item.department,
         teamSize: item.teamSize,
         status: item.status,
+        registrationSource: item.registrationSource ?? "online",
+        registrationNote: item.registrationNote ?? "",
         createdAt: item.createdAt,
         contact: item.contactParticipantId && typeof item.contactParticipantId === "object"
           ? {
+              id: "_id" in item.contactParticipantId ? item.contactParticipantId._id.toString() : "",
               name: "name" in item.contactParticipantId ? item.contactParticipantId.name : "",
               mobile: "mobile" in item.contactParticipantId ? item.contactParticipantId.mobile : "",
               email: "email" in item.contactParticipantId ? item.contactParticipantId.email : "",
