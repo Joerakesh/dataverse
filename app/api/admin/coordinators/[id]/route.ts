@@ -10,7 +10,7 @@ const updateSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   password: z.string().min(8).max(128).optional().or(z.literal("")),
-  eventIds: z.array(z.string().regex(/^[a-f\\d]{24}$/i)).min(1).max(100),
+  eventIds: z.array(z.string().regex(/^[a-f\d]{24}$/i)).min(1).max(100),
 });
 
 function handleAuthError(error: unknown) {
