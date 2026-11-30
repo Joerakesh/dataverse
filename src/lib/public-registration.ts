@@ -100,6 +100,10 @@ export async function createOrFindParticipant(input: {
     }
 
     let changed = false;
+    if (!existing.email) {
+      existing.email = email;
+      changed = true;
+    }
     if (existing.mobile !== mobile) {
       existing.mobile = mobile;
       changed = true;
