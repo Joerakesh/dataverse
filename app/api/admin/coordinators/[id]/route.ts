@@ -40,7 +40,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     coordinator.name = parsed.data.name;
     coordinator.email = parsed.data.email;
-    coordinator.assignedEventIds = eventIds as typeof coordinator.assignedEventIds;
+    coordinator.assignedEventIds = eventIds.map((eventId) => new mongoose.Types.ObjectId(eventId)) as typeof coordinator.assignedEventIds;
     if (parsed.data.password) coordinator.passwordHash = await hashPassword(parsed.data.password);
     await coordinator.save();
 
