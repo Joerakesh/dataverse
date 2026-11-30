@@ -381,7 +381,10 @@ export default function RegistrationChatbot() {
         await loadEvents(data.participant, Boolean(data.hasEventRegistrations));
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unable to save your details.");
-        appendAssistant("I couldn't save those details yet. Please check the information and try again.");
+        appendAssistant(
+          (err instanceof Error ? err.message : "Unable to save your details.") +
+          " If you already have a DATAVERSE profile, use Login with your registered email to continue."
+        );
       } finally {
         setBusy(false);
       }
@@ -708,7 +711,7 @@ export default function RegistrationChatbot() {
 
               {mode === "chat" && (
                 <div className="ml-1 text-[10px] text-emerald-400 font-tech uppercase tracking-widest">
-                  Step {step + 1} of 6 · {["College", "City", "Department", "Name", "Mobile number", "Email address"][step]}
+                  Step {step + 1} of {QUESTIONS.length} · {["College", "City", "Department", "Name", "Register number", "Mobile number", "Email address"][step]}
                 </div>
               )}
 
