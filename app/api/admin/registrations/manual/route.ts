@@ -291,7 +291,7 @@ export async function POST(request: Request) {
     if (error instanceof Error && error.message === "FORBIDDEN") {
       return NextResponse.json({ success: false, message: "You do not have permission to create registrations." }, { status: 403 });
     }
-    if (error instanceof Error && /mobile number|email address|register number|already registered|participation limit/.test(error.message)) {
+    if (error instanceof Error && /mobile number|email address|register number|already registered|participation limit|already have a team|maximum of two Dark Quest teams/.test(error.message)) {
       return NextResponse.json({ success: false, message: error.message }, { status: 409 });
     }
     if (error && typeof error === "object" && "code" in error && error.code === 11000) {
