@@ -30,8 +30,10 @@ export async function POST(request: Request) {
     }
 
     const registrations = await EventRegistration.find(filter).select("members.email").lean();
-    const recipientEmails = registrations.flatMap((registration) =>
-      registration.members
+    const recipientEmails = (registrations as Array<{
+      members?: Array<{ email?: string | null }> | null;
+    }>).flatMap((registration) =>
+      (registration.members ?? [])
         .map((member) => member.email?.trim().toLowerCase())
         .filter((email): email is string =>
           Boolean(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
