@@ -50,7 +50,7 @@ export default function Navbar() {
     // { href: "#lore", label: "The Lore" },
     // { href: "#map", label: "Centenary Map" },
     { href: "#rules", label: "Rules" },
-    // { href: "#schedule", label: "Timeline" },
+    { href: "#schedule", label: "Schedule" },
   ];
 
   useEffect(() => {

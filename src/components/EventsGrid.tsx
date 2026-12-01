@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { SYMPOSIUM_EVENTS, SymposiumEvent } from "@/src/data/events";
-import { CheckCircle2, ChevronRight, Phone, Sparkles, Users, X } from "lucide-react";
+import { CheckCircle2, ChevronRight, Sparkles, Users, X, Clock, MapPin } from "lucide-react";
+import { EVENT_SCHEDULE } from "@/src/data/schedule";
 import { sounds } from "@/src/utils/soundEffects";
 import EventTransition, { preloadEventTransition } from "@/src/components/EventTransition";
 
@@ -25,6 +26,8 @@ export default function EventsGrid() {
     if (transitionEvent) setSelectedEvent(transitionEvent);
     setTransitionEvent(null);
   }, [transitionEvent]);
+
+  const selectedSchedule = selectedEvent ? EVENT_SCHEDULE.find((item) => item.slug === selectedEvent.slug) : undefined;
 
   const filteredEvents = SYMPOSIUM_EVENTS.filter((event) => {
     if (activeTab === "All") return true;
@@ -112,7 +115,8 @@ export default function EventsGrid() {
             </div>
             <div className="grid grid-cols-2 gap-3 mb-6 p-4 rounded-xl bg-slate-950 border border-emerald-500/20 text-xs font-tech">
               <div><span className="text-slate-400 block uppercase">Team size</span><span className="text-emerald-300 font-bold text-sm">{selectedEvent.teamSize}</span></div>
-              <div><span className="text-slate-400 block uppercase">Venue</span><span className="text-slate-200 font-bold text-sm">{selectedEvent.venue}</span></div>
+              <div><span className="text-slate-400 block uppercase">Venue</span><span className="text-slate-200 font-bold text-sm">{selectedSchedule?.venue ?? selectedEvent.venue}</span></div>
+              {selectedSchedule && <div className="col-span-2 border-t border-slate-800 pt-3"><span className="mb-1 flex items-center gap-1 text-slate-400 uppercase"><Clock size={12}/> Event time</span><span className="text-emerald-300 font-bold text-sm">{selectedSchedule.startTime} – {selectedSchedule.endTime}</span></div>}
             </div>
             <div className="mb-6">
               <h4 className="font-avengers text-xl text-emerald-400 tracking-wider mb-3">ROUND DETAILS</h4>
@@ -131,10 +135,12 @@ export default function EventsGrid() {
                 {selectedEvent.rules.map((rule, index) => <li key={index} className="flex items-start gap-2 text-xs font-tech text-slate-300"><CheckCircle2 size={15} className="text-emerald-400 flex-shrink-0 mt-0.5"/><span>{rule}</span></li>)}
               </ul>
             </div>
-            <div className="mb-6 p-4 rounded-xl bg-slate-950/80 border border-emerald-500/20">
-              <span className="font-tech text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Student coordinators</span>
-              <div className="flex flex-wrap gap-3">
-                {selectedEvent.coordinators.map((coordinator) => <a key={coordinator.phone} href={"tel:" + coordinator.phone} onClick={() => sounds.playClick()} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-emerald-500/30 hover:border-emerald-400 text-xs font-tech text-emerald-300 transition-colors"><Phone size={12}/><span>{coordinator.name}: {coordinator.phone}</span></a>)}
+            <div className="mb-6 rounded-xl border border-emerald-500/20 bg-slate-950/80 p-4">
+              <span className="mb-2 block font-tech text-xs font-bold uppercase tracking-wider text-slate-400">Student coordinators</span>
+              <div className="flex flex-wrap gap-2">
+                {(selectedSchedule?.coordinators ?? selectedEvent.coordinators.map((coordinator) => coordinator.name)).map((name) => (
+                  <span key={name} className="rounded-lg border border-emerald-500/30 bg-slate-900 px-3 py-1.5 font-tech text-xs text-emerald-300">{name}</span>
+                ))}
               </div>
             </div>
             <button onClick={() => { sounds.playClick(); setSelectedEvent(null); }} className="w-full py-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-tech font-bold text-sm uppercase hover:bg-slate-800">Close</button>

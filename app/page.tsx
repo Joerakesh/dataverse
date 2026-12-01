@@ -23,16 +23,14 @@ export default function Home() {
     <>
       <FogCanvas />
       {/* {!loadingComplete && <DoomsdayPreloader onComplete={completeLoading}/>} */}
-      <main className="relative z-10 min-h-screen bg-[#04070a] text-slate-100 flex flex-col selection:bg-emerald-500 selection:text-black">
+      <main className="relative z-10 flex min-h-screen flex-col bg-[#04070a] text-slate-100 selection:bg-emerald-500 selection:text-black">
         <Navbar />
         <Hero />
         <StatsBar />
-        {/* <div id="tesseract">
-          <CosmicTesseract />
-        </div> */}
+        {/* <div id="tesseract"><CosmicTesseract /></div> */}
         {/* <LoreSection /> */}
         <EventsGrid />
-        {/* <Timeline /> */}
+        <Timeline />
         {/* <CampusMap /> */}
         <ClassifiedTerminal />
         <GeneralRules />

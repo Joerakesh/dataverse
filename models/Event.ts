@@ -16,6 +16,7 @@ const EventSchema = new Schema(
     date: { type: Date },
     startTime: { type: String },
     endTime: { type: String },
+    coordinators: [{ name: { type: String, required: true, trim: true } }],
     registrationOpen: { type: Boolean, default: false },
     maxParticipants: { type: Number },
     status: {
