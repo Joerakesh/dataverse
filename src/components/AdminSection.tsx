@@ -52,6 +52,8 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [selectedEventIds, setSelectedEventIds] = useState<string[]>([]);
+  const [scheduleImporting, setScheduleImporting] = useState(false);
+  const [scheduleResult, setScheduleResult] = useState("");
 
   const signOut = async () => {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
@@ -98,6 +100,22 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
 
   useEffect(() => { setPage(1); setQuery(""); setSearch(""); }, [section]);
   useEffect(() => { void load(); }, [load]);
+
+  const importDecemberSchedule = async () => {
+    setScheduleImporting(true);
+    setScheduleResult("");
+    setError("");
+    setNotice("");
+    try {
+      const data = await readJson(await fetch("/api/admin/schedule", { method: "POST", credentials: "include" }));
+      setScheduleResult(data.message || "December 1 schedule saved to the database.");
+      setNotice("December 1, 2026 event schedule imported successfully.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to import the schedule.");
+    } finally {
+      setScheduleImporting(false);
+    }
+  };
 
   const toggleEvent = async (event: EventItem) => {
     setSaving(true);
@@ -188,7 +206,20 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
         {loading ? <div className="rounded-xl border border-slate-800 bg-[#091116] p-10 text-center text-sm font-tech text-slate-500"><LoaderCircle className="mr-2 inline animate-spin" size={18}/>Loading {SECTION_LABELS[section].toLowerCase()}…</div> : null}
 
         {!loading && section === "events" && (
-          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-emerald-500/20 bg-[#091116] p-4">
+              <div>
+                <div className="text-[10px] font-tech font-bold uppercase tracking-[.2em] text-emerald-400">Event operations</div>
+                <h2 className="mt-1 font-avengers text-xl tracking-wider text-slate-100">DECEMBER 1 · EVENT SCHEDULE</h2>
+                <p className="mt-1 text-xs font-tech text-slate-500">Import timings, venues and coordinator assignments into the event database.</p>
+              </div>
+              <button type="button" onClick={() => void importDecemberSchedule()} disabled={scheduleImporting} className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/40 bg-emerald-950/50 px-4 py-2.5 text-[10px] font-tech font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-50">
+                {scheduleImporting ? <LoaderCircle size={14} className="animate-spin"/> : <CalendarDays size={14}/>}
+                {scheduleImporting ? "Importing schedule…" : "Import December 1 schedule"}
+              </button>
+            </div>
+            {scheduleResult && <p role="status" className="text-xs font-tech text-emerald-300">{scheduleResult}</p>}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {events.map((event) => <article key={event.id} className="rounded-xl border border-slate-800 bg-[#091116] p-4">
               <div className="text-[9px] font-tech uppercase tracking-widest text-emerald-400">{event.category ?? "Event"}</div>
               <h2 className="mt-1 font-avengers text-xl text-slate-100">{event.name}</h2>
@@ -199,6 +230,7 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
               </div>
             </article>)}
             {events.length === 0 && <p className="text-sm font-tech text-slate-500">No event records found.</p>}
+            </div>
           </section>
         )}
 
