@@ -108,8 +108,8 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
     setNotice("");
     try {
       const data = await readJson(await fetch("/api/admin/schedule", { method: "POST", credentials: "include" }));
-      setScheduleResult(data.message || "December 1 schedule saved to the database.");
-      setNotice("December 1, 2026 event schedule imported successfully.");
+      setScheduleResult(data.message || "December 4 schedule saved to the database.");
+      setNotice("December 4, 2026 event schedule imported successfully.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to import the schedule.");
     } finally {
@@ -210,12 +210,12 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
             <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-emerald-500/20 bg-[#091116] p-4">
               <div>
                 <div className="text-[10px] font-tech font-bold uppercase tracking-[.2em] text-emerald-400">Event operations</div>
-                <h2 className="mt-1 font-avengers text-xl tracking-wider text-slate-100">DECEMBER 1 · EVENT SCHEDULE</h2>
+                <h2 className="mt-1 font-avengers text-xl tracking-wider text-slate-100">DECEMBER 4 · EVENT SCHEDULE</h2>
                 <p className="mt-1 text-xs font-tech text-slate-500">Import timings, venues and coordinator assignments into the event database.</p>
               </div>
               <button type="button" onClick={() => void importDecemberSchedule()} disabled={scheduleImporting} className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/40 bg-emerald-950/50 px-4 py-2.5 text-[10px] font-tech font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-50">
                 {scheduleImporting ? <LoaderCircle size={14} className="animate-spin"/> : <CalendarDays size={14}/>}
-                {scheduleImporting ? "Importing schedule…" : "Import December 1 schedule"}
+                {scheduleImporting ? "Importing schedule…" : "Import December 4 schedule"}
               </button>
             </div>
             {scheduleResult && <p role="status" className="text-xs font-tech text-emerald-300">{scheduleResult}</p>}
