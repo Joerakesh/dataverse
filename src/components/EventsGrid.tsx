@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { SYMPOSIUM_EVENTS, SymposiumEvent } from "@/src/data/events";
-import { CheckCircle2, ChevronRight, Sparkles, Users, X, Clock, MapPin } from "lucide-react";
+import { CheckCircle2, ChevronRight, Sparkles, Users, X, Clock } from "lucide-react";
 import { EVENT_SCHEDULE } from "@/src/data/schedule";
 import { sounds } from "@/src/utils/soundEffects";
 import EventTransition, { preloadEventTransition } from "@/src/components/EventTransition";
