@@ -10,6 +10,7 @@ const schema = z.object({
   shortDescription: z.string().trim().max(300).optional(), rules: z.array(z.string().trim().max(2000)).max(100).optional(),
   teamSize: z.object({ min: z.number().int().min(1).max(100), max: z.number().int().min(1).max(100) }).optional(),
   venue: z.string().trim().max(200).optional(), date: z.coerce.date().optional(), startTime: z.string().max(20).optional(), endTime: z.string().max(20).optional(),
+  coordinators: z.array(z.object({ name: z.string().trim().min(1).max(120) })).max(20).optional(),
   registrationOpen: z.boolean().optional(), maxParticipants: z.number().int().positive().optional(), status: z.enum(["draft", "published", "archived"]).optional(),
   image: z.string().url().optional(), displayOrder: z.number().int().optional(),
 }).refine((data) => !data.teamSize || data.teamSize.min <= data.teamSize.max, { message: "Minimum team size must not exceed maximum." });
