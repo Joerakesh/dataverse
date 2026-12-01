@@ -92,14 +92,6 @@ export async function POST(request: Request) {
 
     const department = contact.department;
     const departmentKey = normalizeKey(department);
-    const eligibleDepartment = /(computer|computing|data|information|\bit\b|mathemat|statistic|artificial intelligence|machine learning|software|cyber|analytics|business intelligence)/i.test(department);
-    if (!eligibleDepartment) {
-      return NextResponse.json({
-        success: false,
-        message: "The rulebook is intended for Computer Science, Computer Applications, Data Science, IT, Mathematics, Statistics and related disciplines. Please contact the organisers if your department is related but not recognised.",
-      }, { status: 400 });
-    }
-
     const membersWithDetails = parsed.data.members.map((member) => ({
       name: member.name.trim(),
       mobile: normalizeIndianMobile(member.mobile),

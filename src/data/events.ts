@@ -285,7 +285,7 @@ export const SYMPOSIUM_EVENTS: SymposiumEvent[] = [
 ];
 
 export const GENERAL_EVENT_RULES = [
-  "Registration is free and open to students from Computer Science, Computer Applications, Data Science, Information Technology, Mathematics, Statistics and related departments.",
+  "Registration is free and open to students from all departments and academic disciplines.",
   "Only one team per department/college may participate in each event, except Dark Quest, which allows a maximum of two teams per college.",
   "A participant may take part in a maximum of two events, provided there are no scheduling conflicts.",
   "Participants must carry a valid College ID Card and Bonafide Certificate.",

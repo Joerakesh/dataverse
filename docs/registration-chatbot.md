@@ -18,7 +18,7 @@ The browser chat transcript itself is not currently synchronised between devices
 2. Store the contact as a participant and create a private 12-hour registration-flow cookie.
 3. Show the eight event cards and their rulebook team-size limits.
 4. Collect each team member's name, mobile number, email address and college register number. Mobile numbers may be shared; email addresses and college register numbers identify participants.
-5. Validate team size, eligible department, two-events-per-person limit, and college/department team limits.
+5. Validate team size, two-events-per-person limit, and college/department team limits. Registration is open to students from all departments and academic disciplines.
 6. Save each person with a stable person ID and save each event team with a separate internal registration reference. Neither identifier is returned during initial registration.
 
 Every participant email address is unique and is used for future sign-in and ID verification. An existing participant profile created before email became mandatory can add its email in the signed-in profile editor. If the participant no longer has an active session, the organisers must update the legacy profile before email login can work. Once an email is saved, it cannot be changed from the public profile editor; contact the organisers for corrections.

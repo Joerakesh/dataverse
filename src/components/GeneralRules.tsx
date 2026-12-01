@@ -3,7 +3,7 @@ import { ShieldCheck, PhoneCall } from "lucide-react";
 
 export default function GeneralRules() {
   const generalGuidelines = [
-    { title: "Eligibility", desc: "Free registration is open to students from Computer Science, Computer Applications, Data Science, Information Technology, Mathematics, Statistics and related disciplines." },
+    { title: "Eligibility", desc: "Free registration is open to students from all departments and academic disciplines." },
     { title: "Team Representation", desc: "Only one team per department/college may participate in each event. Dark Quest permits up to two teams per college." },
     { title: "Event Participation", desc: "Each participant may take part in a maximum of two events, provided there are no scheduling conflicts." },
     { title: "Required Documents", desc: "Every participant must carry a valid College ID Card and a Bonafide Certificate issued by their institution." },
