@@ -26,11 +26,11 @@ export default function Home() {
       <main className="relative z-10 flex min-h-screen flex-col bg-[#04070a] text-slate-100 selection:bg-emerald-500 selection:text-black">
         <Navbar />
         <Hero />
+        <Timeline />
         <StatsBar />
         {/* <div id="tesseract"><CosmicTesseract /></div> */}
         {/* <LoreSection /> */}
         <EventsGrid />
-        <Timeline />
         {/* <CampusMap /> */}
         <ClassifiedTerminal />
         <GeneralRules />
