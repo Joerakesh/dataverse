@@ -110,6 +110,9 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
   const [mailMessage, setMailMessage] = useState("");
   const [mailEventSlug, setMailEventSlug] = useState("");
   const [sendingMail, setSendingMail] = useState(false);
+  const [testMailOpen, setTestMailOpen] = useState(false);
+  const [testMailEmail, setTestMailEmail] = useState("");
+  const [sendingTestMail, setSendingTestMail] = useState(false);
 
 
   const signOut = async () => {
@@ -326,6 +329,33 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
     }
   };
 
+  const sendTestMail = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSendingTestMail(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/announcements/test-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: testMailEmail }),
+      });
+      const data = await readJson(response);
+      setNotice(data.message || "Test email sent.");
+      setTestMailOpen(false);
+      setTestMailEmail("");
+    } catch (caught) {
+      if (caught instanceof Error && caught.message === "SESSION_EXPIRED") {
+        router.replace("/admin/login");
+        return;
+      }
+      setError(caught instanceof Error ? caught.message : "Unable to send test email.");
+    } finally {
+      setSendingTestMail(false);
+    }
+  };
+
   const downloadCsv = () => {
     const columns = ["Registration reference", "Event", "College", "City", "Department", "Team size", "Status", "Registered at", "Members", "Member register numbers", "Member emails", "Registration contact email"];
     const escape = (value: string) => '"' + value.replace(/"/g, '""') + '"';
@@ -398,10 +428,30 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
                 <h2 className="font-avengers text-xl tracking-wide text-slate-100">PARTICIPANT ANNOUNCEMENT</h2>
                 <p className="mt-1 text-xs font-tech text-slate-400">Email confirmed participants using the configured Amazon SES sender.</p>
               </div>
-              <button type="button" onClick={() => setMailPanelOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-xs font-tech font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300">
-                <CheckCircle2 size={15}/>{mailPanelOpen ? "Close mail form" : "Send Mail"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setTestMailOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-950/40 px-4 py-2.5 text-xs font-tech font-bold uppercase tracking-wider text-sky-200 hover:bg-sky-900/50">
+                  <CheckCircle2 size={15}/>{testMailOpen ? "Close test form" : "Test Mail"}
+                </button>
+                <button type="button" onClick={() => setMailPanelOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-xs font-tech font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300">
+                  <CheckCircle2 size={15}/>{mailPanelOpen ? "Close mail form" : "Send Mail"}
+                </button>
+              </div>
             </div>
+            {testMailOpen && (
+              <form onSubmit={sendTestMail} className="mt-5 space-y-3 border-t border-slate-800 pt-5">
+                <p className="text-xs font-tech text-slate-400">Send a single test message to an address you control. This does not email participants.</p>
+                <label className="block space-y-1">
+                  <span className="text-[10px] font-tech uppercase tracking-wider text-slate-400">Test recipient email</span>
+                  <input required type="email" maxLength={254} value={testMailEmail} onChange={(event) => setTestMailEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-lg border border-slate-700 bg-[#04090c] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-sky-500"/>
+                </label>
+                <div className="flex justify-end">
+                  <button type="submit" disabled={sendingTestMail || !testMailEmail.trim()} className="inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-xs font-tech font-bold uppercase text-sky-100 disabled:opacity-50">
+                    {sendingTestMail ? <LoaderCircle size={15} className="animate-spin"/> : <CheckCircle2 size={15}/>}
+                    {sendingTestMail ? "Sending…" : "Send Test Email"}
+                  </button>
+                </div>
+              </form>
+            )}
             {mailPanelOpen && (
               <form onSubmit={sendAnnouncement} className="mt-5 space-y-3 border-t border-slate-800 pt-5">
                 <label className="block space-y-1">
