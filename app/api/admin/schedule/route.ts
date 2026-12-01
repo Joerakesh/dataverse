@@ -122,6 +122,9 @@ export async function POST() {
       },
     ];
 
+    // Remove the earlier mistaken December 1 schedule entries before saving the corrected date.
+    await scheduleCollection.deleteMany({ dateKey: "2026-12-01" });
+
     const writes = await Promise.all(
       scheduleEntries.map((entry) =>
         scheduleCollection.updateOne(
