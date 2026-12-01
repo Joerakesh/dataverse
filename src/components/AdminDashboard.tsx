@@ -105,6 +105,12 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
   const [editingMember, setEditingMember] = useState<{ registrationId: string; member: Member } | null>(null);
   const [memberForm, setMemberForm] = useState({ name: "", mobile: "", email: "" });
   const [savingMember, setSavingMember] = useState("");
+  const [mailPanelOpen, setMailPanelOpen] = useState(false);
+  const [mailSubject, setMailSubject] = useState("");
+  const [mailMessage, setMailMessage] = useState("");
+  const [mailEventSlug, setMailEventSlug] = useState("");
+  const [sendingMail, setSendingMail] = useState(false);
+
 
   const signOut = async () => {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
@@ -291,6 +297,35 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
     }
   };
 
+  const sendAnnouncement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!window.confirm("Send this announcement to confirmed participants" + (mailEventSlug ? " for the selected event" : " across all events") + "?")) return;
+    setSendingMail(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/announcements/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ subject: mailSubject, message: mailMessage, eventSlug: mailEventSlug }),
+      });
+      const data = await readJson(response);
+      setNotice(data.message || "Announcement email process completed.");
+      setMailPanelOpen(false);
+      setMailSubject("");
+      setMailMessage("");
+    } catch (caught) {
+      if (caught instanceof Error && caught.message === "SESSION_EXPIRED") {
+        router.replace("/admin/login");
+        return;
+      }
+      setError(caught instanceof Error ? caught.message : "Unable to send announcement emails.");
+    } finally {
+      setSendingMail(false);
+    }
+  };
+
   const downloadCsv = () => {
     const columns = ["Registration reference", "Event", "College", "City", "Department", "Team size", "Status", "Registered at", "Members", "Member register numbers", "Member emails", "Registration contact email"];
     const escape = (value: string) => '"' + value.replace(/"/g, '""') + '"';
@@ -355,6 +390,46 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
         {error && <div role="alert" className="rounded-xl border border-red-500/30 bg-red-950/30 px-4 py-3 text-sm font-tech text-red-300 flex gap-2"><CircleAlert size={17} className="shrink-0"/>{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-sm font-tech text-emerald-200 flex items-center gap-2"><CheckCircle2 size={17}/>{notice}</div>}
+
+        {canManageRegistrations && (
+          <section className="rounded-2xl border border-sky-500/25 bg-[#08131b] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-avengers text-xl tracking-wide text-slate-100">PARTICIPANT ANNOUNCEMENT</h2>
+                <p className="mt-1 text-xs font-tech text-slate-400">Email confirmed participants using the configured Amazon SES sender.</p>
+              </div>
+              <button type="button" onClick={() => setMailPanelOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-xs font-tech font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300">
+                <CheckCircle2 size={15}/>{mailPanelOpen ? "Close mail form" : "Send Mail"}
+              </button>
+            </div>
+            {mailPanelOpen && (
+              <form onSubmit={sendAnnouncement} className="mt-5 space-y-3 border-t border-slate-800 pt-5">
+                <label className="block space-y-1">
+                  <span className="text-[10px] font-tech uppercase tracking-wider text-slate-400">Recipients</span>
+                  <select value={mailEventSlug} onChange={(event) => setMailEventSlug(event.target.value)} className="w-full rounded-lg border border-slate-700 bg-[#04090c] px-3 py-2.5 text-sm text-slate-100">
+                    <option value="">All events — confirmed participants</option>
+                    {events.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[10px] font-tech uppercase tracking-wider text-slate-400">Email subject</span>
+                  <input required minLength={3} maxLength={180} value={mailSubject} onChange={(event) => setMailSubject(event.target.value)} placeholder="Event schedule and participant information" className="w-full rounded-lg border border-slate-700 bg-[#04090c] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-500"/>
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[10px] font-tech uppercase tracking-wider text-slate-400">Message</span>
+                  <textarea required minLength={10} maxLength={10000} rows={8} value={mailMessage} onChange={(event) => setMailMessage(event.target.value)} placeholder={"Hello participant,\n\nPlease find the event schedule and important instructions below.\n\nOn-spot registration is also available."} className="w-full resize-y rounded-lg border border-slate-700 bg-[#04090c] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-500"/>
+                </label>
+                <p className="text-[10px] leading-relaxed text-amber-200/80">Each unique participant email receives an individual message. Confirm the recipient scope and message before sending. SES sandbox accounts can only email verified recipients.</p>
+                <div className="flex justify-end">
+                  <button type="submit" disabled={sendingMail || mailSubject.trim().length < 3 || mailMessage.trim().length < 10} className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-xs font-tech font-bold uppercase text-slate-950 disabled:opacity-50">
+                    {sendingMail ? <LoaderCircle size={15} className="animate-spin"/> : <CheckCircle2 size={15}/>}
+                    {sendingMail ? "Sending…" : "Confirm & Send"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
 
         {canManageSettings && (
           <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#0a1914] via-[#07100f] to-[#080d12] p-5 sm:p-7">
