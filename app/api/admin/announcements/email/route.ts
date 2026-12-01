@@ -30,7 +30,14 @@ export async function POST(request: Request) {
     }
 
     const registrations = await EventRegistration.find(filter).select("members.email").lean();
-    const recipients = [...new Set(registrations.flatMap((registration) => registration.members.map((member) => member.email?.trim().toLowerCase()).filter((email): email is string => Boolean(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))))];
+    const recipientEmails = registrations.flatMap((registration) =>
+      registration.members
+        .map((member) => member.email?.trim().toLowerCase())
+        .filter((email): email is string =>
+          Boolean(email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)),
+        ),
+    );
+    const recipients = [...new Set(recipientEmails)];
     if (!recipients.length) return NextResponse.json({ success: true, sent: 0, failed: 0, total: 0, message: "No confirmed participant email addresses were found." });
 
     let sent = 0;
