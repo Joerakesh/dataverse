@@ -77,7 +77,7 @@ export async function POST() {
     const db = mongoose.connection.db;
     if (!db) throw new Error("Database connection is unavailable.");
 
-    const eventDate = new Date("2026-12-01T00:00:00+05:30");
+    const eventDate = new Date("2026-12-04T00:00:00+05:30");
     const importedAt = new Date();
 
     const eventResults = await Promise.all(
@@ -103,16 +103,16 @@ export async function POST() {
       ...EVENT_SCHEDULE.map((item) => ({
         ...item,
         date: eventDate,
-        dateKey: "2026-12-01",
+        dateKey: "2026-12-04",
         type: "event",
         coordinators: item.coordinators,
         updatedAt: importedAt,
       })),
       {
-        slug: "lunch-break-2026-12-01",
+        slug: "lunch-break-2026-12-04",
         name: "Lunch Break",
         date: eventDate,
-        dateKey: "2026-12-01",
+        dateKey: "2026-12-04",
         startTime: "12:30 PM",
         endTime: "01:00 PM",
         venue: "Centenary Building, Loyola College, Chennai",
@@ -125,7 +125,7 @@ export async function POST() {
     const writes = await Promise.all(
       scheduleEntries.map((entry) =>
         scheduleCollection.updateOne(
-          { slug: entry.slug, dateKey: "2026-12-01" },
+          { slug: entry.slug, dateKey: "2026-12-04" },
           { $set: entry },
           { upsert: true },
         ),
@@ -149,7 +149,7 @@ export async function POST() {
     if (error instanceof Error && error.message === "FORBIDDEN") {
       return NextResponse.json({ success: false, message: "You do not have permission to manage events." }, { status: 403 });
     }
-    console.error("December 1 schedule import error:", error);
+    console.error("December 4 schedule import error:", error);
     return NextResponse.json({ success: false, message: "Unable to import the schedule." }, { status: 500 });
   }
 }
