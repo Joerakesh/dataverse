@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       registration.members
         .map((member) => member.email?.trim().toLowerCase())
         .filter((email): email is string =>
-          Boolean(email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)),
+          Boolean(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
         ),
     );
     const recipients = [...new Set(recipientEmails)];
