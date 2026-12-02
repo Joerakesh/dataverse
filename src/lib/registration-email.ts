@@ -178,3 +178,122 @@ export async function sendRegistrationOtpEmail(
     throw new Error("SES_EMAIL_PROVIDER_FAILED");
   }
 }
+
+
+export type AdminEmailAttachment = {
+  filename: string;
+  contentType: string;
+  content: Buffer;
+};
+
+/**
+ * Sends one individually addressed HTML email through the same Amazon SES
+ * v2 credentials and SigV4 signing flow used by participant verification.
+ * MIME is used so attachments work without introducing another provider.
+ */
+export async function sendAdminHtmlEmail(input: {
+  recipient: string;
+  subject: string;
+  html: string;
+  text: string;
+  attachments?: AdminEmailAttachment[];
+}) {
+  const region = (process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION)?.trim();
+  const accessKeyId = process.env.AWS_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY?.trim();
+  const sessionToken = process.env.AWS_SESSION_TOKEN?.trim();
+  const fromEmail = process.env.SES_FROM_EMAIL?.trim();
+
+  if (!region || !accessKeyId || !secretAccessKey || !fromEmail) {
+    throw new Error("SES_EMAIL_PROVIDER_NOT_CONFIGURED");
+  }
+
+  const recipient = normalizeRegistrationEmail(input.recipient);
+  const safeSubject = input.subject.replace(/[\r\n]/g, " ").trim().slice(0, 200);
+  const boundaryMixed = "dataverse_mixed_" + createHash("sha256").update(recipient + Date.now()).digest("hex").slice(0, 24);
+  const boundaryAlt = "dataverse_alt_" + createHash("sha256").update(safeSubject + recipient).digest("hex").slice(0, 24);
+  const b64 = (value: Buffer | string) => Buffer.from(value).toString("base64").replace(/.{1,76}/g, "$&\r\n").trim();
+  const encodedSubject = "=?UTF-8?B?" + Buffer.from(safeSubject, "utf8").toString("base64") + "?=";
+  const mime: string[] = [
+    "From: " + fromEmail.replace(/[\r\n]/g, ""),
+    "To: " + recipient,
+    "Subject: " + encodedSubject,
+    ...(process.env.SES_REPLY_TO_EMAIL ? ["Reply-To: " + process.env.SES_REPLY_TO_EMAIL.replace(/[\r\n]/g, "")] : []),
+    "MIME-Version: 1.0",
+    'Content-Type: multipart/mixed; boundary="' + boundaryMixed + '"',
+    "",
+    "--" + boundaryMixed,
+    'Content-Type: multipart/alternative; boundary="' + boundaryAlt + '"',
+    "",
+    "--" + boundaryAlt,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(input.text),
+    "--" + boundaryAlt,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(input.html),
+    "--" + boundaryAlt + "--",
+  ];
+
+  for (const attachment of input.attachments ?? []) {
+    const filename = attachment.filename.replace(/[^a-zA-Z0-9._ -]/g, "_").replace(/["\\]/g, "_").slice(0, 120) || "attachment";
+    const contentType = /^[a-zA-Z0-9!#$&^_.+-]+\/[a-zA-Z0-9!#$&^_.+-]+$/.test(attachment.contentType)
+      ? attachment.contentType
+      : "application/octet-stream";
+    mime.push(
+      "--" + boundaryMixed,
+      'Content-Type: ' + contentType + '; name="' + filename + '"',
+      "Content-Transfer-Encoding: base64",
+      'Content-Disposition: attachment; filename="' + filename + '"',
+      "",
+      b64(attachment.content),
+    );
+  }
+  mime.push("--" + boundaryMixed + "--", "");
+  const rawMime = Buffer.from(mime.join("\r\n"), "utf8").toString("base64");
+
+  const payload: Record<string, unknown> = {
+    FromEmailAddress: fromEmail,
+    Destination: { ToAddresses: [recipient] },
+    Content: { Raw: { Data: rawMime } },
+  };
+  if (process.env.SES_REPLY_TO_EMAIL) payload.ReplyToAddresses = [process.env.SES_REPLY_TO_EMAIL];
+  if (process.env.SES_CONFIGURATION_SET) payload.ConfigurationSetName = process.env.SES_CONFIGURATION_SET;
+
+  const body = JSON.stringify(payload);
+  const bodyHash = createHash("sha256").update(body, "utf8").digest("hex");
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const host = "email." + region + ".amazonaws.com";
+  const url = "https://" + host + "/v2/email/outbound-emails";
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    host,
+    "x-amz-content-sha256": bodyHash,
+    "x-amz-date": amzDate,
+  };
+  if (sessionToken) headers["x-amz-security-token"] = sessionToken;
+
+  const sortedHeaders = Object.entries(headers).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  const canonicalHeaders = sortedHeaders.map(([key, value]) => key.toLowerCase() + ":" + value.trim().replace(/\s+/g, " ") + "\n").join("");
+  const signedHeaders = sortedHeaders.map(([key]) => key.toLowerCase()).join(";");
+  const canonicalRequest = ["POST", "/v2/email/outbound-emails", "", canonicalHeaders, signedHeaders, bodyHash].join("\n");
+  const scope = dateStamp + "/" + region + "/ses/aws4_request";
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, createHash("sha256").update(canonicalRequest, "utf8").digest("hex")].join("\n");
+  const signature = createHmac("sha256", signingKey(secretAccessKey, dateStamp, region)).update(stringToSign, "utf8").digest("hex");
+  headers.Authorization = "AWS4-HMAC-SHA256 Credential=" + accessKeyId + "/" + scope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+
+  const response = await fetch(url, { method: "POST", headers, body, cache: "no-store" });
+  const responseText = await response.text();
+  if (!response.ok) {
+    console.error("Amazon SES rejected an admin email:", response.status, responseText.slice(0, 500));
+    throw new Error("SES_EMAIL_PROVIDER_FAILED");
+  }
+  let result: { MessageId?: string } = {};
+  try { result = JSON.parse(responseText) as { MessageId?: string }; } catch { /* SES may return an empty success body. */ }
+  return { messageId: result.MessageId ?? "" };
+}
