@@ -5,7 +5,6 @@ import EmailCampaign from "@/models/EmailCampaign";
 import { requirePermission } from "@/src/lib/authorization";
 import { normalizeRegistrationEmail, sendAdminHtmlEmail, type AdminEmailAttachment } from "@/src/lib/registration-email";
 
-export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_RECIPIENTS = 100;
