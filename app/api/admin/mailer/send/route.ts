@@ -10,7 +10,7 @@ export const maxDuration = 60;
 
 const MAX_RECIPIENTS = 100;
 const MAX_ATTACHMENTS = 5;
-const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     let totalBytes = 0;
     for (const file of files) {
       totalBytes += file.size;
-      if (totalBytes > MAX_ATTACHMENT_BYTES) return NextResponse.json({ success: false, message: "Total attachment size must be 10 MB or less." }, { status: 400 });
+      if (totalBytes > MAX_ATTACHMENT_BYTES) return NextResponse.json({ success: false, message: "Total attachment size must be 4 MB or less." }, { status: 400 });
       const filename = file.name.replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 120) || "attachment";
       const contentType = file.type || "application/octet-stream";
       attachments.push({ filename, contentType, content: Buffer.from(await file.arrayBuffer()) });
