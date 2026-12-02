@@ -197,7 +197,7 @@ export default function EventMailer({ admin }: { admin: AdminInfo }) {
       return;
     }
     if (next.reduce((sum, file) => sum + file.size, 0) > 10 * 1024 * 1024) {
-      setError("Total attachment size must be 10 MB or less.");
+      setError("Total attachment size must be 4 MB or less.");
       return;
     }
     setError("");
@@ -283,7 +283,7 @@ export default function EventMailer({ admin }: { admin: AdminInfo }) {
                 <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-[#050b0e] px-4 py-7 text-center hover:border-emerald-500/50">
                   <FileText size={22} className="text-emerald-400"/>
                   <span className="text-xs font-tech font-bold text-slate-200">Choose attachments</span>
-                  <span className="text-[10px] font-tech text-slate-500">Up to 5 files · 10 MB total</span>
+                  <span className="text-[10px] font-tech text-slate-500">Up to 5 files · 4 MB total</span>
                   <input type="file" multiple onChange={(event) => { addAttachments(event.target.files); event.currentTarget.value = ""; }} className="sr-only"/>
                 </label>
                 {attachments.length > 0 && <div className="mt-3 space-y-2">{attachments.map((file, index) => <div key={file.name + file.size + index} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#050b0e] px-3 py-2">
