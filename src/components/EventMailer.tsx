@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ChevronDown, Clock3, Eye, FileText, History, LoaderCircle, Mail, Paperclip, RefreshCw, Send, Trash2, Users, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, Clock3, Eye, FileText, History, LoaderCircle, Mail, Paperclip, RefreshCw, Send, Trash2, Users } from "lucide-react";
 
 type AdminInfo = { name: string; email: string; role: string; permissions: string[] };
 type EventInfo = {
