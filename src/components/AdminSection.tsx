@@ -200,6 +200,7 @@ export default function AdminSection({ admin, section }: { admin: AdminInfo; sec
           {allowedLinks.filter((item) => can(admin, item.permission)).map((item) => (
             <Link key={item.key} href={item.href} className={"rounded-lg border px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider " + (item.key === section ? "border-emerald-400/50 bg-emerald-950/40 text-emerald-200" : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-100")}>{item.key}</Link>
           ))}
+          {can(admin, "mailer:send") && <Link href="/admin/mailer" className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider text-emerald-300">mailer</Link>}
         </nav>
         {error && <div role="alert" className="rounded-xl border border-red-500/30 bg-red-950/30 px-4 py-3 text-sm font-tech text-red-300">{error}</div>}
         {notice && <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-sm font-tech text-emerald-200"><CheckCircle2 size={16}/>{notice}</div>}
