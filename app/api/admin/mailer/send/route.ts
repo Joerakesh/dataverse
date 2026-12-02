@@ -150,7 +150,7 @@ export async function POST(request: Request) {
       success: true,
       message: "Email campaign completed.",
       campaign: {
-        id: campaignId, eventName, totalRecipients: campaign.totalRecipients,
+        id: campaign._id.toString(), eventName, totalRecipients: campaign.totalRecipients,
         sentCount: campaign.sentCount, failedCount: campaign.failedCount,
         status: campaign.status,
         failedRecipients: campaign.recipients.filter((item) => item.status === "failed").map((item) => ({ email: item.email, error: item.error })),
