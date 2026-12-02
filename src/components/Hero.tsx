@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, CalendarDays, MapPin, Download } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
 import { sounds } from "@/src/utils/soundEffects";
 
@@ -89,9 +89,6 @@ export default function Hero() {
             </Link>
             <a href="#events" onClick={() => sounds.playHover()} className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/15 bg-white/[.035] px-5 py-3 font-tech text-[11px] font-bold uppercase tracking-[.14em] text-slate-200 transition-colors hover:border-emerald-400/50 hover:text-emerald-300">
               Explore events
-            </a>
-            <a href="/DATAVERSE-RULEBOOK.pdf" download="DATAVERSE-RULEBOOK.pdf" className="inline-flex min-h-12 items-center gap-2 px-2 py-3 font-tech text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:text-emerald-300">
-              <Download size={15} /> Rulebook
             </a>
           </div>
 
