@@ -3,7 +3,6 @@ import Event from "@/models/Event";
 import EventRegistration from "@/models/EventRegistration";
 import { requirePermission } from "@/src/lib/authorization";
 
-export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   await connection();
