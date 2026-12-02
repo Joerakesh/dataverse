@@ -236,11 +236,12 @@ export const SYMPOSIUM_EVENTS: SymposiumEvent[] = [
     maxTeam: 2,
     venue: "Centenary Building",
     rounds: [
-      { name: "Round 1 – Basic Aptitude", duration: "15 minutes · 15 questions", description: "An elimination round with 15 questions to be solved in 15 minutes. Most questions will cover mathematics, along with a few coding-related questions. This round filters the participating teams." },
-      { name: "Round 2 – Four-Door Treasure Hunt", duration: "20 minutes", description: "Four doors must be unlocked by solving four questions: two mathematics questions and two technical questions. The first and second teams to unlock all four doors will be rewarded." },
+      { name: "Round 1 – Basic Aptitude", duration: "15 minutes · 15 questions", description: "An elimination round with 15 questions to be solved in 15 minutes. Most questions will cover mathematics, along with a few coding-related questions. Each team must bring one laptop and have it ready for the event." },
+      { name: "Round 2 – Four-Door Treasure Hunt", duration: "20 minutes", description: "Four doors must be unlocked by solving four questions: two mathematics questions and two technical questions. Teams will need their laptop during this round. The first and second teams to unlock all four doors will be rewarded." },
     ],
     rules: [
       "Each team must consist of exactly two participants.",
+      "Each team must bring at least one laptop. A laptop is mandatory for every team; sharing one laptop within the team is sufficient.",
       "Round 1 contains 15 basic aptitude questions to be solved in 15 minutes; most questions are from mathematics, with a few coding-related questions.",
       "Round 1 is an elimination round. Only qualifying teams proceed to Round 2.",
       "Round 2 consists of four doors containing four questions: two mathematics questions and two technical questions.",
