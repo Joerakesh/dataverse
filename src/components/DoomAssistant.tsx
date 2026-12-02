@@ -61,7 +61,7 @@ export default function DoomAssistant() {
       return "Brand New Hunt features 3 rounds: Prelims (25m logic/puzzles), Visual Word Hunt (15m), and a Surprise Final (15m). Absolutely no phones or calculators allowed!";
     }
     if (q.includes("quiz")) {
-      return "Dataverse Quiz spans Elimination, Data Bingo, and Grand Finals covering CS, Data Science, Statistics, and Mathematics. There is NO negative marking!";
+      return "Intelliquest has three rounds: Elimination, Quiz Round and Final. Questions cover Computer Science, Data Science, Statistics and Mathematics. There is NO negative marking!";
     }
     if (q.includes("blindfold") || q.includes("dark quest")) {
       return "Dark Quest tests Spider-Sense intuition. One member is blindfolded while the other gives verbal clues to identify projected images without naming or spelling them.";
