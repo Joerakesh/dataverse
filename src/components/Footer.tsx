@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Sparkles, Download } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
 import { sounds } from "@/src/utils/soundEffects";
 
 export default function Footer() {
@@ -75,19 +75,10 @@ export default function Footer() {
                   href="#rules"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  General Rulebook
+                  General Rules
                 </a>
               </li>
 
-              <li>
-                <a
-                  href="/DATAVERSE-RULEBOOK.pdf"
-                  download="DATAVERSE-RULEBOOK.pdf"
-                  className="text-emerald-400 hover:text-emerald-300 transition-colors font-bold"
-                >
-                  Download Rulebook PDF
-                </a>
-              </li>
             </ul>
           </div>
 
