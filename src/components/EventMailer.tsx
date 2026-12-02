@@ -46,7 +46,7 @@ const DEFAULT_HTML = `<!doctype html>
 </body></html>`;
 
 function parseManualEmails(value: string) {
-  return [...new Set(value.split(/[\\s,;]+/).map((item) => item.trim().toLowerCase()).filter((item) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(item)))];
+  return [...new Set(value.split(/[\s,;]+/).map((item) => item.trim().toLowerCase()).filter((item) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item)))];
 }
 
 function formatDate(value: string) {
@@ -154,7 +154,7 @@ export default function EventMailer({ admin }: { admin: AdminInfo }) {
       participantEmail: recipients[0]?.email || "participant@example.com",
       rules: rules || "<li>Updated event rules will appear here.</li>",
     };
-    return html.replace(/\\{\\{\\s*([a-zA-Z]+)\\s*\\}\\}/g, (_match, key: string) => values[key] ?? "");
+    return html.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_match, key: string) => values[key] ?? "");
   }, [html, eventInfo, recipients]);
 
   const sendCampaign = async (event: FormEvent<HTMLFormElement>) => {
