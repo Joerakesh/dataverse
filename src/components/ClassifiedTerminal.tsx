@@ -57,7 +57,7 @@ export default function ClassifiedTerminal() {
         output = "VICTOR VON DOOM: 'You stand in the citadel of genuine intellect. Mediocrity will find no shelter in DATAVERSE.'";
         break;
       case "rules":
-        output = "GENERAL RULES:\n- Eligibility: Students from all departments and academic disciplines may register.\n- One team per department/college per event; Dark Quest allows up to two teams per college.\n- Each participant may enter up to two events, subject to schedule conflicts.\n- Bring a valid College ID Card and Bonafide Certificate.\n- Follow event coordinators' instructions and report on time.\nRead the official rulebook for complete details.";
+        output = "GENERAL RULES:\n- Eligibility: Students from all departments and academic disciplines may register.\n- One team per department/college per event; Dark Quest allows up to two teams per college.\n- Each participant may enter up to two events, subject to schedule conflicts.\n- Every participant must bring both a valid College ID Card and Bonafide Certificate.\n- On-spot registration is available, subject to event slot availability.\n- Follow event coordinators' instructions and report on time.\nRead the official rulebook for complete details.";
         break;
       case "clear":
         setHistory([]);
