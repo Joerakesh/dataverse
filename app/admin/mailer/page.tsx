@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentAccount } from "@/src/lib/auth";
 import EventMailer from "@/src/components/EventMailer";
 
+export const instant = false;
 export const metadata = {
   title: "Event Mailer | DATAVERSE 2K26",
   robots: { index: false, follow: false },
