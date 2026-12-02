@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X, Sparkles, Volume2, VolumeX, Download } from "lucide-react";
+import { Menu, X, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { sounds } from "@/src/utils/soundEffects";
 import { doomsdayMusic } from "@/src/audio/doomsdayTheme";
 
@@ -131,15 +131,6 @@ export default function Navbar() {
               <span>{link.label}</span>
             </a>
           ))}
-          <a
-            href="/DATAVERSE-RULEBOOK.pdf"
-            download="DATAVERSE-RULEBOOK.pdf"
-            onClick={() => sounds.playClick()}
-            className="flex items-center gap-1 whitespace-nowrap font-bold text-emerald-400 transition-colors hover:text-emerald-300"
-          >
-            <Download size={13} />
-            <span>Rulebook PDF</span>
-          </a>
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
@@ -212,15 +203,6 @@ export default function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a
-              href="/DATAVERSE-RULEBOOK.pdf"
-              download="DATAVERSE-RULEBOOK.pdf"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-3 font-tech text-sm font-bold uppercase tracking-wider text-emerald-400 hover:bg-emerald-500/10"
-            >
-              <Download size={16} />
-              Download Rulebook PDF
-            </a>
             <Link
               href="/register"
               onClick={() => setMobileMenuOpen(false)}
