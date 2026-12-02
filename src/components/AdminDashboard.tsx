@@ -85,6 +85,7 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
   const canManageUsers = hasPermission("users:view");
   const canManageCoordinators = hasPermission("coordinators:manage");
   const canViewConversations = hasPermission("conversations:view");
+  const canSendMailer = hasPermission("mailer:send");
 
   const [settings, setSettings] = useState<Settings | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -351,6 +352,7 @@ export default function AdminDashboard({ admin }: { admin: AdminInfo }) {
         {canManageUsers && <Link href="/admin/manage/users" className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider text-slate-400 hover:border-emerald-500/40 hover:text-emerald-300">Users</Link>}
         {canManageCoordinators && <Link href="/admin/manage/coordinators" className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider text-slate-400 hover:border-emerald-500/40 hover:text-emerald-300">Coordinators</Link>}
         {canViewConversations && <Link href="/admin/manage/conversations" className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider text-slate-400 hover:border-emerald-500/40 hover:text-emerald-300">Conversations</Link>}
+        {canSendMailer && <Link href="/admin/mailer" className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-[10px] font-tech font-bold uppercase tracking-wider text-emerald-300 hover:border-emerald-400/60">Event Mailer</Link>}
       </nav>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
         {error && <div role="alert" className="rounded-xl border border-red-500/30 bg-red-950/30 px-4 py-3 text-sm font-tech text-red-300 flex gap-2"><CircleAlert size={17} className="shrink-0"/>{error}</div>}
