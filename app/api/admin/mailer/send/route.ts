@@ -38,7 +38,6 @@ function interpolate(template: string, values: Record<string, string>) {
 
 export async function POST(request: Request) {
   await connection();
-  let campaignId = "";
   try {
     const admin = await requirePermission("mailer:send");
     const form = await request.formData();
@@ -46,6 +45,9 @@ export async function POST(request: Request) {
     const subject = String(form.get("subject") ?? "").replace(/[\r\n]/g, " ").trim();
     const html = String(form.get("html") ?? "").trim();
     const manualText = String(form.get("manualEmails") ?? "");
+    if ((!process.env.AWS_REGION && !process.env.AWS_DEFAULT_REGION) || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY || !process.env.SES_FROM_EMAIL) {
+      return NextResponse.json({ success: false, message: "Amazon SES is not configured. Check the existing AWS SES environment variables in Vercel." }, { status: 503 });
+    }
     if (!subject || subject.length > 200) return NextResponse.json({ success: false, message: "Enter an email subject (maximum 200 characters)." }, { status: 400 });
     if (!html || html.length > 120_000) return NextResponse.json({ success: false, message: "Enter HTML email content (maximum 120 KB)." }, { status: 400 });
 
@@ -107,7 +109,6 @@ export async function POST(request: Request) {
       attachments: attachments.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.content.length })),
       createdBy: admin.email ?? admin.name ?? "",
     });
-    campaignId = campaign._id.toString();
 
     const entries = [...recipients.entries()];
     for (let offset = 0; offset < entries.length; offset += 5) {
