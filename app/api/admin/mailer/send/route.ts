@@ -152,7 +152,7 @@ export async function POST(request: Request) {
         id: campaign._id.toString(), eventName, totalRecipients: campaign.totalRecipients,
         sentCount: campaign.sentCount, failedCount: campaign.failedCount,
         status: campaign.status,
-        failedRecipients: campaign.recipients.filter((item) => item.status === "failed").map((item) => ({ email: item.email, error: item.error })),
+        failedRecipients: campaign.recipients.filter((item: { status: string; email: string; error: string }) => item.status === "failed").map((item: { email: string; error: string }) => ({ email: item.email, error: item.error })),
       },
     });
   } catch (error) {
