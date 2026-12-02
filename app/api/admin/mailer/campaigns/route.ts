@@ -2,7 +2,6 @@ import { connection, NextResponse } from "next/server";
 import EmailCampaign from "@/models/EmailCampaign";
 import { requirePermission } from "@/src/lib/authorization";
 
-export const dynamic = "force-dynamic";
 
 export async function GET() {
   await connection();
