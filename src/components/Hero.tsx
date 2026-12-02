@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, CalendarDays, Clock3, MapPin, Download } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Download } from "lucide-react";
 import Link from "next/link";
 import { sounds } from "@/src/utils/soundEffects";
 
@@ -47,6 +47,16 @@ export default function Hero() {
             <span className="font-tech text-[10px] font-bold uppercase tracking-[.16em] text-slate-400 sm:text-xs">Department of Data Science</span>
           </div>
 
+          <div className="mb-6 rounded-xl border border-emerald-400/35 bg-emerald-400/[.08] p-4 shadow-[0_0_24px_rgba(0,255,136,.08)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-emerald-400 px-2.5 py-1 font-tech text-[9px] font-extrabold uppercase tracking-[.14em] text-[#031009]">On-spot registration available</span>
+              <span className="font-tech text-[10px] font-bold uppercase tracking-[.14em] text-emerald-200">04 December 2026</span>
+            </div>
+            <p className="mt-2 font-tech text-xs leading-6 text-slate-200 sm:text-sm">
+              <strong className="text-white">Mandatory for every participant:</strong> Bring your college Bonafide Certificate and College ID Card. Both documents are compulsory.
+            </p>
+          </div>
+
           <p className="mb-4 flex items-center gap-3 font-tech text-[10px] font-bold uppercase tracking-[.28em] text-emerald-400 sm:text-xs">
             <span className="h-px w-8 bg-emerald-400" />
             INTER-COLLEGIATE TECHNICAL FEST · 2K26
@@ -70,7 +80,6 @@ export default function Hero() {
 
           <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-[10px] font-tech font-semibold uppercase tracking-[.12em] text-slate-300 sm:text-xs">
             <span className="inline-flex items-center gap-2"><CalendarDays size={15} className="text-emerald-400" />04 December 2026</span>
-            <span className="inline-flex items-center gap-2"><Clock3 size={15} className="text-emerald-400" />09:00 AM onwards</span>
             <span className="inline-flex items-center gap-2"><MapPin size={15} className="text-emerald-400" />Centenary Building</span>
           </div>
 
