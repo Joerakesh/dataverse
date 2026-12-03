@@ -280,7 +280,7 @@ export const SYMPOSIUM_EVENTS: SymposiumEvent[] = [
     ],
     coordinators: [
       { name: "Thenmozhi", phone: "9976307305" },
-      { name: "Joe Rakesh", phone: "8838414576" },
+      { name: "Joe Rakesh", phone: "6381574827" },
       { name: "Godwin Rufus", phone: "8807941612" },
     ],
   },
