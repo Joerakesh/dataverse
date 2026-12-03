@@ -4,7 +4,7 @@ import { ShieldCheck, PhoneCall } from "lucide-react";
 export default function GeneralRules() {
   const generalGuidelines = [
     { title: "Eligibility", desc: "Free registration is open to students from all departments and academic disciplines." },
-    { title: "Team Representation", desc: "Only one team per department/college may participate in each event. Dark Quest permits up to two teams per college." },
+    { title: "Team Representation", desc: "Only one team per department/college may participate in each event." },
     { title: "Event Participation", desc: "Each participant may take part in a maximum of two events, provided there are no scheduling conflicts." },
     { title: "Mandatory Documents", desc: "Every participant in every event must bring a valid College ID Card and a Bonafide Certificate issued by their institution. Both documents are mandatory." },
     { title: "Registration", desc: "Register through the official DATAVERSE website or use the on-spot registration facility. On-spot slots are subject to availability." },
