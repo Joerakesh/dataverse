@@ -136,10 +136,18 @@ export default function EventsGrid() {
               </ul>
             </div>
             <div className="mb-6 rounded-xl border border-emerald-500/20 bg-slate-950/80 p-4">
-              <span className="mb-2 block font-tech text-xs font-bold uppercase tracking-wider text-slate-400">Student coordinators</span>
-              <div className="flex flex-wrap gap-2">
-                {(selectedSchedule?.coordinators ?? selectedEvent.coordinators.map((coordinator) => coordinator.name)).map((name) => (
-                  <span key={name} className="rounded-lg border border-emerald-500/30 bg-slate-900 px-3 py-1.5 font-tech text-xs text-emerald-300">{name}</span>
+              <span className="mb-2 block font-tech text-xs font-bold uppercase tracking-wider text-slate-400">Student coordinators · Contact</span>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {selectedEvent.coordinators.map((coordinator) => (
+                  <a
+                    key={coordinator.phone}
+                    href={`tel:${coordinator.phone}`}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-slate-900 px-3 py-2.5 transition-colors hover:border-emerald-400/60 hover:bg-emerald-950/40"
+                    aria-label={`Call ${coordinator.name} at ${coordinator.phone}`}
+                  >
+                    <span className="font-tech text-xs font-semibold text-emerald-300">{coordinator.name}</span>
+                    <span className="whitespace-nowrap font-tech text-xs text-slate-300">{coordinator.phone}</span>
+                  </a>
                 ))}
               </div>
             </div>
