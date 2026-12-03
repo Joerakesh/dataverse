@@ -3,7 +3,6 @@ import { z } from "zod";
 import { Types } from "mongoose";
 import EventRegistration from "@/models/EventRegistration";
 import Participant from "@/models/Participant";
-import EventCollegeQuota from "@/models/EventCollegeQuota";
 import { SYMPOSIUM_EVENTS } from "@/src/data/events";
 import { requirePermission } from "@/src/lib/authorization";
 import {
@@ -230,7 +229,6 @@ export async function DELETE(
       (member: { participantId: Types.ObjectId }) => member.participantId,
     );
     const eventSlug = registration.eventSlug;
-    const collegeKey = registration.collegeKey;
 
     // A direct update avoids running validators on legacy embedded member data.
     const cancellation = await EventRegistration.updateOne(
@@ -246,13 +244,6 @@ export async function DELETE(
         success: false,
         message: "This registration changed while you were editing it. Refresh the dashboard and try again.",
       }, { status: 409 });
-    }
-
-    if (eventSlug === "dark-quest-blindfold-clues") {
-      await EventCollegeQuota.updateOne(
-        { eventSlug, collegeKey, teamCount: { $gt: 0 } },
-        { $inc: { teamCount: -1 } },
-      );
     }
 
     await Promise.all(
