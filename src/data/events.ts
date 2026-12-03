@@ -210,7 +210,6 @@ export const SYMPOSIUM_EVENTS: SymposiumEvent[] = [
     ],
     rules: [
       "Each team must consist of exactly two participants.",
-      "A maximum of two teams per college may participate.",
       "The event has Preliminary and Final rounds.",
       "Direct naming or spelling out the answer is strictly prohibited while giving clues.",
       "Teams may skip an image but cannot return to it later.",
@@ -289,7 +288,7 @@ export const SYMPOSIUM_EVENTS: SymposiumEvent[] = [
 
 export const GENERAL_EVENT_RULES = [
   "Registration is free and open to students from all departments and academic disciplines.",
-  "Only one team per department/college may participate in each event, except Dark Quest, which allows a maximum of two teams per college.",
+  "Only one team per department/college may participate in each event."
   "A participant may take part in a maximum of two events, provided there are no scheduling conflicts.",
   "Participants must carry a valid College ID Card and Bonafide Certificate.",
   "Online registration is available through the official DATAVERSE website. On-spot registration is also available, subject to event slot availability.",
