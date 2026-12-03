@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import Participant from "@/models/Participant";
 import EventRegistration from "@/models/EventRegistration";
-import EventCollegeQuota from "@/models/EventCollegeQuota";
 import { SYMPOSIUM_EVENTS } from "@/src/data/events";
 import {
   createOrFindParticipant,
@@ -26,35 +25,7 @@ const schema = z.object({
   })).min(1).max(3),
 });
 
-async function reserveDarkQuestTeam(collegeKey: string) {
-  const existing = await EventCollegeQuota.findOneAndUpdate(
-    { eventSlug: "dark-quest-blindfold-clues", collegeKey, teamCount: { $lt: 2 } },
-    { $inc: { teamCount: 1 } },
-    { returnDocument: "after" },
-  );
-  if (existing) return true;
-
-  try {
-    await EventCollegeQuota.create({
-      eventSlug: "dark-quest-blindfold-clues",
-      collegeKey,
-      teamCount: 1,
-    });
-    return true;
-  } catch (error) {
-    if (!(error && typeof error === "object" && "code" in error && error.code === 11000)) throw error;
-    const retry = await EventCollegeQuota.findOneAndUpdate(
-      { eventSlug: "dark-quest-blindfold-clues", collegeKey, teamCount: { $lt: 2 } },
-      { $inc: { teamCount: 1 } },
-      { returnDocument: "after" },
-    );
-    return Boolean(retry);
-  }
-}
-
 export async function POST(request: Request) {
-  let darkQuestQuotaReserved = false;
-  let reservedCollegeKey = "";
   let claimedParticipantIds: string[] = [];
   let claimedEventSlug = "";
 
@@ -175,13 +146,7 @@ export async function POST(request: Request) {
     });
 
     const collegeKey = contact.collegeKey || normalizeKey(contact.college);
-    if (event.slug === "dark-quest-blindfold-clues") {
-      darkQuestQuotaReserved = await reserveDarkQuestTeam(collegeKey);
-      if (!darkQuestQuotaReserved) {
-        return NextResponse.json({ success: false, message: "Dark Quest already has the maximum of two teams from your college." }, { status: 409 });
-      }
-      reservedCollegeKey = collegeKey;
-    } else {
+    if (event.slug !== "dark-quest-blindfold-clues") {
       const departmentQuotaKey = event.slug + "|" + collegeKey + "|" + departmentKey;
       const existingTeam = await EventRegistration.findOne({
         departmentQuotaKey,
@@ -240,7 +205,6 @@ export async function POST(request: Request) {
 
     void registration;
     claimedParticipantIds = [];
-    darkQuestQuotaReserved = false;
 
     return NextResponse.json({
       success: true,
@@ -254,12 +218,6 @@ export async function POST(request: Request) {
       await Participant.updateMany(
         { _id: { $in: claimedParticipantIds } },
         { $pull: { eventSlugs: claimedEventSlug } },
-      ).catch(() => undefined);
-    }
-    if (darkQuestQuotaReserved && reservedCollegeKey) {
-      await EventCollegeQuota.updateOne(
-        { eventSlug: "dark-quest-blindfold-clues", collegeKey: reservedCollegeKey },
-        { $inc: { teamCount: -1 } },
       ).catch(() => undefined);
     }
     if (error instanceof Error && error.message.startsWith("DUPLICATE_EVENT_MEMBER:")) {
