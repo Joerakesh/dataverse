@@ -36,7 +36,7 @@ export const EVENT_SCHEDULE: EventScheduleItem[] = [
     eventTitle: "Treasure Hunt",
     startTime: "11:00 AM",
     endTime: "12:00 PM",
-    venue: "Lab",
+    venue: "Language Lab (CAG 07), Ground Floor",
     coordinators: ["Harish Ragavendra S", "Reymond A", "Nitin Xavier"],
   },
   {
@@ -45,7 +45,7 @@ export const EVENT_SCHEDULE: EventScheduleItem[] = [
     eventTitle: "Data Visualization",
     startTime: "11:30 AM",
     endTime: "12:30 PM",
-    venue: "2nd Floor, Room 212",
+    venue: "2nd Floor, Room 210",
     coordinators: ["Blessy Rebekah L", "Anne Rose AR", "Jersha Rachel M. D"],
   },
   {
@@ -54,7 +54,7 @@ export const EVENT_SCHEDULE: EventScheduleItem[] = [
     eventTitle: "Hackathon",
     startTime: "01:00 PM",
     endTime: "03:00 PM",
-    venue: "Psy",
+    venue: "Language Lab (CAG 07), Ground Floor",
     coordinators: ["Sylvester Jones N", "R. Selva Rajes", "Amrit Rosarin"],
   },
   {
@@ -81,7 +81,7 @@ export const EVENT_SCHEDULE: EventScheduleItem[] = [
     eventTitle: "Dark Quest",
     startTime: "02:00 PM",
     endTime: "03:00 PM",
-    venue: "Lab",
+    venue: "2nd Floor, Room 210",
     coordinators: ["Shiny Immaculate D", "J. Maria Pradeesha", "Haizel Janani J. J."],
   },
 ];
