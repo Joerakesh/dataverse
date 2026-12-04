@@ -25,7 +25,7 @@ const EVENT_SCHEDULE = [
     name: "Brand New Hunt",
     startTime: "11:00 AM",
     endTime: "12:00 PM",
-    venue: "Lab, Centenary Building, Loyola College, Chennai",
+    venue: "Language Lab (CAG 07), Ground Floor, Centenary Building, Loyola College, Chennai",
     coordinators: ["Harish Ragavendra S", "Reymond A", "Nitin Xavier"],
   },
   {
@@ -33,7 +33,7 @@ const EVENT_SCHEDULE = [
     name: "VisQuest",
     startTime: "11:30 AM",
     endTime: "12:30 PM",
-    venue: "Room 212, 2nd Floor, Centenary Building, Loyola College, Chennai",
+    venue: "Room 210, 2nd Floor, Centenary Building, Loyola College, Chennai",
     coordinators: ["Blessy Rebekah L", "Anne Rose AR", "Jersha Rachel M. D"],
   },
   {
@@ -41,7 +41,7 @@ const EVENT_SCHEDULE = [
     name: "AgentOps",
     startTime: "01:00 PM",
     endTime: "03:00 PM",
-    venue: "Psy, Centenary Building, Loyola College, Chennai",
+    venue: "Language Lab (CAG 07), Ground Floor, Centenary Building, Loyola College, Chennai",
     coordinators: ["Sylvester Jones N", "R. Selva Rajes", "Amrit Rosarin"],
   },
   {
@@ -65,7 +65,7 @@ const EVENT_SCHEDULE = [
     name: "Dark Quest",
     startTime: "02:00 PM",
     endTime: "03:00 PM",
-    venue: "Lab, Centenary Building, Loyola College, Chennai",
+    venue: "Room 210, 2nd Floor, Centenary Building, Loyola College, Chennai",
     coordinators: ["Shiny Immaculate D", "J. Maria Pradeesha", "Haizel Janani J. J."],
   },
 ];
